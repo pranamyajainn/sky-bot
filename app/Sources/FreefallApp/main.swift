@@ -463,7 +463,7 @@ enum AppWindows {
     }
 }
 
-/// Menu-bar icon: template outline, with an orange dot during tasks or microphone capture.
+/// Menu-bar icon: template outline, with a blue dot during tasks or microphone capture.
 enum StatusIcon {
     static func image(running: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
@@ -471,16 +471,17 @@ enum StatusIcon {
             let k: CGFloat = 14 / 28
             let p = NSBezierPath()
             func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: 2 + x * k, y: 2 + y * k) }
-            p.move(to: pt(3, 3))
-            p.line(to: pt(18.43, 7.34))
-            p.appendArc(withCenter: pt(16, 16), radius: 9 * k, startAngle: atan2(7.34 - 16, 18.43 - 16) * 180 / .pi,
-                        endAngle: atan2(18.43 - 16, 7.34 - 16) * 180 / .pi, clockwise: false)
+            p.move(to: pt(6.12, 13.26))
+            p.appendArc(from: pt(3, 3), to: pt(26, 10), radius: 3.0 * k)
+            p.appendArc(from: pt(26, 10), to: pt(13.5, 13.5), radius: 2.4 * k)
+            p.curve(to: pt(12.22, 18.09), controlPoint1: pt(15.03, 13.07), controlPoint2: pt(13.07, 15.03))
+            p.appendArc(from: pt(10, 26), to: pt(3, 3), radius: 2.4 * k)
             p.close()
             p.lineWidth = 1.4
             NSColor.black.setStroke()
             p.stroke()
             if running {
-                NSColor(srgbRed: 1, green: 0.384, blue: 0.2, alpha: 1).setFill()
+                NSColor(srgbRed: 0.173, green: 0.373, blue: 0.639, alpha: 1).setFill()
                 NSBezierPath(ovalIn: NSRect(x: 13, y: 13, width: 4, height: 4)).fill()
             }
             return true

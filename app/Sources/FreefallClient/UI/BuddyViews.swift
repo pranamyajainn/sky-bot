@@ -1,20 +1,19 @@
 import AppKit
 import SwiftUI
 
-/// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
-/// at (3, 3), which is the hotspot.
+/// Skybot pointer: a rounded arrowhead with a curved-in back, in a 28 pt box. The tip sits near
+/// (3, 3), which is the hotspot.
 public struct DropShape: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path {
         let k = rect.width / 28
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
         var path = Path()
-        path.move(to: p(3, 3))
-        path.addLine(to: p(18.43, 7.34))
-        let c = p(16, 16)
-        let a0 = atan2(7.34 - 16, 18.43 - 16)
-        let a1 = atan2(18.43 - 16, 7.34 - 16)
-        path.addArc(center: c, radius: 9 * k, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+        path.move(to: p(6.12, 13.26))
+        path.addArc(tangent1End: p(3, 3), tangent2End: p(26, 10), radius: 3.0 * k)
+        path.addArc(tangent1End: p(26, 10), tangent2End: p(13.5, 13.5), radius: 2.4 * k)
+        path.addQuadCurve(to: p(12.22, 18.09), control: p(13.5, 13.5))  // the curved-in back
+        path.addArc(tangent1End: p(10, 26), tangent2End: p(3, 3), radius: 2.4 * k)
         path.closeSubpath()
         return path
     }
@@ -40,7 +39,7 @@ struct BuddyGlyph: View {
             }
         }
         .foregroundStyle(.white)
-        .position(x: 16, y: 16)
+        .position(x: 10.5, y: 10.5)
         .transition(.scale.combined(with: .opacity))
     }
 }
@@ -79,13 +78,13 @@ public struct BuddyView: View {
                     .frame(width: 22, height: 22)
                     .scaleEffect(reduce ? 1.3 : 1 + lv * 0.9)
                     .opacity(reduce ? 0.2 + lv * 0.5 : 0.55)
-                    .position(x: 16, y: 16)
+                    .position(x: 10.5, y: 10.5)
                 if !reduce {
                     Circle().stroke(Theme.Palette.canopy, lineWidth: 1.2)
                         .frame(width: 22, height: 22)
                         .scaleEffect(1.3 + lv * 1.3)
                         .opacity(0.22)
-                        .position(x: 16, y: 16)
+                        .position(x: 10.5, y: 10.5)
                 }
             }
             if let b = burst, b < 0.6 {
@@ -93,7 +92,7 @@ public struct BuddyView: View {
                     .frame(width: 22, height: 22)
                     .scaleEffect(0.6 + 1.6 * (b / 0.6))
                     .opacity(0.5 * (1 - b / 0.6))
-                    .position(x: 16, y: 16)
+                    .position(x: 10.5, y: 10.5)
             }
             // Two stacked fills so state colour crossfades instead of interpolating gradients.
             DropShape().fill(Theme.Gradient.body(for: .idle)).opacity(state.usesCanopy ? 1 : 0)
@@ -101,18 +100,16 @@ public struct BuddyView: View {
             if state == .thinking {
                 ShimmerBand(time: time).frame(width: 28, height: 28).clipped().mask(DropShape())
             }
-            Ellipse().fill(.white.opacity(0.35)).frame(width: 9, height: 6)
-                .rotationEffect(.degrees(-45)).position(x: 12.5, y: 12.5)
             if Theme.Accessibility.increaseContrast {
                 DropShape().stroke(Theme.Palette.ink.opacity(0.6), lineWidth: 2.6)
             }
-            DropShape().stroke(.white.opacity(0.95), lineWidth: 1.6)
+            DropShape().stroke(.white.opacity(0.7), lineWidth: 0.8)
             BuddyGlyph(state: state)
         }
         .frame(width: 28, height: 28)
         .compositingGroup()
         .shadow(color: glow.0, radius: glow.1, y: glow.2)
-        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
+        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: 10.5 / 28, y: 10.5 / 28))
         .offset(y: -1.5 * breath)
         .animation(.easeInOut(duration: Theme.Duration.fast), value: state)
         .accessibilityHidden(true)
