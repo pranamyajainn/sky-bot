@@ -119,6 +119,8 @@ public final class WakeListener {
     public var onProblem: ((String) -> Void)?
     /// Core Audio device to open; nil = the system default input.
     public var deviceID: UInt32?
+    /// True while Skybot's own voice plays: what the mic hears then is not the user.
+    public var ownSpeech: () -> Bool = { false }
     public private(set) var running = false
 
     static let refresh: TimeInterval = 50
@@ -131,6 +133,10 @@ public final class WakeListener {
     private var timer: Timer?
     private var startedAt: TimeInterval = 0
     private var generation = 0
+    /// Skybot spoke during this run: its words are in the transcript, so start clean after.
+    private var spokeAt: TimeInterval?
+    /// Runs that failed within a few seconds, in a row.
+    private var quickFailures = 0
 
     public init() {}
 
@@ -139,6 +145,9 @@ public final class WakeListener {
     /// Opens the microphone and starts listening, or calls `onProblem`.
     public func start(locale: Locale) async {
         guard !running else { return }
+        if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
+            _ = await AVCaptureDevice.requestAccess(for: .audio)  // macOS lists the app only after it asks
+        }
         guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
             return problem("Hey Skybot needs the microphone. Allow it in System Settings > Privacy & Security > Microphone.")
         }
@@ -201,14 +210,21 @@ public final class WakeListener {
             let isFinal = result?.isFinal ?? false
             DispatchQueue.main.async {
                 guard let self, self.running, self.generation == gen else { return }
-                if let text {
+                if let text, !self.hearingOwnVoice() {
                     let now = Self.now()
                     self.handle(isFinal ? self.tracker.final(text, now: now) : self.tracker.transcript(text, now: now))
                 }
                 if isFinal || error != nil, self.generation == gen {  // handle() may have restarted it already
                     // Silence ends a run with an error too; start a fresh one shortly.
                     self.generation &+= 1
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.beginRun() }
+                    let quick = error != nil && result == nil && Self.now() - self.startedAt < 3
+                    self.quickFailures = quick ? self.quickFailures + 1 : 0
+                    if self.quickFailures >= 5 {
+                        return self.problem("Speech recognition on this Mac keeps failing, so Hey Skybot is off. "
+                            + "Check that Dictation's on-device language is downloaded (System Settings > Keyboard > Dictation), then turn it on again.")
+                    }
+                    let wait = 0.3 * Double(1 << min(self.quickFailures, 4))  // 0.3 s, then slower while it keeps failing
+                    DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in self?.beginRun() }
                 }
             }
         }
@@ -220,8 +236,25 @@ public final class WakeListener {
         task = nil
     }
 
+    /// While Skybot speaks, and 1 s after, nothing heard counts; then the run starts
+    /// over so the reply's words (which may say "Skybot") are not in the transcript.
+    private func hearingOwnVoice() -> Bool {
+        let now = Self.now()
+        if ownSpeech() {
+            spokeAt = now
+            tracker.reset()
+            return true
+        }
+        guard let at = spokeAt else { return false }
+        if now - at < 1 { return true }
+        spokeAt = nil
+        beginRun()
+        return true
+    }
+
     private func tick() {
         guard running else { return }
+        if hearingOwnVoice() { return }
         let now = Self.now()
         let e = tracker.tick(now: now)
         handle(e)

@@ -14,6 +14,12 @@ public protocol SpeechEngine: AnyObject {
     func speak(_ text: String)
     /// Stop now and drop everything queued.
     func stop()
+    /// Sound is playing or still queued (Hey Skybot ignores what it hears then).
+    var isSpeaking: Bool { get }
+}
+
+extension SpeechEngine {
+    public var isSpeaking: Bool { false }
 }
 
 /// What the user picked in Settings > Voice.
@@ -87,6 +93,7 @@ public final class SystemSpeech: SpeechEngine {
     }
 
     public func stop() { synth.stopSpeaking(at: .immediate) }
+    public var isSpeaking: Bool { synth.isSpeaking }
 
     /// Installed voices for the Settings picker: (identifier, "Name (language)").
     public static var voices: [(id: String, name: String)] {
@@ -170,9 +177,27 @@ public final class OpenAISpeech: SpeechEngine {
         queue.removeAll()
         worker?.cancel()
         worker = nil
+        playingUntil = 0
         lock.unlock()
         sink.flush()
         fallback?.stop()
+    }
+
+    /// When the audio handed to the player ends: 24 kHz, 16-bit mono.
+    private var playingUntil: TimeInterval = 0
+
+    private func scheduled(_ bytes: Int) {
+        lock.lock()
+        let now = ProcessInfo.processInfo.systemUptime
+        playingUntil = max(now, playingUntil) + Double(bytes) / 48_000
+        lock.unlock()
+    }
+
+    public var isSpeaking: Bool {
+        lock.lock()
+        let busy = worker != nil || ProcessInfo.processInfo.systemUptime < playingUntil
+        lock.unlock()
+        return busy || (fallback?.isSpeaking ?? false)
     }
 
     func next(_ gen: Int) -> String? {
@@ -203,13 +228,14 @@ public final class OpenAISpeech: SpeechEngine {
                     pending.append(bytes)
                     while pending.count >= Self.chunkBytes {
                         sink.play(pending.prefix(Self.chunkBytes))
+                        scheduled(Self.chunkBytes)
                         pending.removeFirst(Self.chunkBytes)
                         played = true
                     }
                 }
                 guard current(gen) else { return }
                 let even = pending.count - pending.count % 2
-                if even > 0 { sink.play(pending.prefix(even)); played = true }
+                if even > 0 { sink.play(pending.prefix(even)); scheduled(even); played = true }
             } catch {
                 guard current(gen) else { return }
                 onError?("cloud voice failed: \(Self.describe(error)); using the on-device voice")
