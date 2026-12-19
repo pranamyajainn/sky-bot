@@ -1,5 +1,7 @@
 #!/usr/bin/env swift
 // Generate Freefall's macOS AppIcon.icns from the brand Drop geometry.
+// Skybot does not use this script: AppIcon.icns is built from assets/skybot-icon-1024.png with
+// sips and iconutil (sizes 16 to 512 at 1x and 2x). Running this would bring back the orange drop.
 // Usage: swift app/scripts/make_icon.swift [output.icns]
 import AppKit
 import CoreGraphics
