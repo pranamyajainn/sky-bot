@@ -10,8 +10,8 @@ the profile folder (`data_dir/catalog/<vendor>.json`) with its fetch date for
 date is shown.
 
 `tested_models.json` (committed next to this file) lists the models that
-passed the Freefall benchmark; they are marked "tested with
-Freefall".
+passed the Skybot benchmark; they are marked "tested with
+Skybot".
 """
 
 from __future__ import annotations

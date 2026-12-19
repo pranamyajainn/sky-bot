@@ -283,7 +283,7 @@ final class AppState: ObservableObject {
     /// "Play a test reply" (onboarding and Settings > Voice): one fixed line in
     /// the picked voice. No microphone, no brain. The cloud voice sends only
     /// this line to OpenAI, and only with its key saved; otherwise it plays on this Mac.
-    static let testReplyText = "Hi, I'm Freefall. Hold the talk keys and tell me what to do."
+    static let testReplyText = "Hi, I'm Skybot. Hold the talk keys and tell me what to do."
     var testVoice: SpeechEngine?
 
     func playTestReply(_ text: String = AppState.testReplyText) {
@@ -513,7 +513,7 @@ final class AppState: ObservableObject {
         speechModel = LocalSpeechModel.named(d.string(forKey: "speechModel"))?.id ?? ""
         liveProvider = LiveProviders.forApp(d.string(forKey: "liveProvider"))
         autoStartBrain = d.object(forKey: "autoStartBrain") as? Bool ?? true
-        updateDaily = d.bool(forKey: "updateDailyCheck")  // off unless turned on
+        updateDaily = d.object(forKey: "updateDailyCheck") as? Bool ?? true  // Skybot: on unless turned off
         voiceLocal = d.bool(forKey: "voiceLocal")
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
         // Answers are written on screen; speaking them is opt-in (off until turned on).
@@ -772,7 +772,7 @@ final class AppState: ObservableObject {
         if firstLook, !OnboardingFlow.firstLookAllowed(autoStartBrain: autoStartBrain, brainURL: url.absoluteString,
                                                        sessionOpen: false) {
             status = .off
-            failPending("The first look needs Freefall to start its own brain on this Mac (Settings > Brain).")
+            failPending("The first look needs Skybot to start its own brain on this Mac (Settings > Brain).")
             return
         }
         status = .connecting
@@ -1394,6 +1394,9 @@ final class AppState: ObservableObject {
         guard !wake.running, !wakeStarting else { return }
         wakeStarting = true
         wake.deviceID = chosenMicrophone
+        wake.ownSpeech = { [weak self] in
+            (self?.session?.speaker?.isSpeaking ?? false) || (self?.testVoice?.isSpeaking ?? false)
+        }
         wake.onHeard = { [weak self] in
             guard let self else { return }
             self.session?.stopSpeaking()  // its name silences it, like the talk keys

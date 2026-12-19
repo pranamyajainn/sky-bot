@@ -157,7 +157,7 @@ def action_to_lines(
     height: int,
     require_confirmation_blocks: bool = True,
 ) -> list[str]:
-    """Convert one Gemini Computer Use function call into Freefall command lines.
+    """Convert one Gemini Computer Use function call into Skybot command lines.
 
     Every returned line conforms to the command grammar and parses
     cleanly with `freefall.commands.parse_line(..., width=width, height=height)`.
