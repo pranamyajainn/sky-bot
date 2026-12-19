@@ -109,8 +109,7 @@ LOGGED="${LOGGED%% (Python *}"
 [ "$GATE" = "true" ] || fail "something connected before the disclosure was accepted"
 [ "$BUNDLED" = "true" ] && [ "$(resolve "$EXE")" = "$PY_R" ] || fail "the app did not start its bundled brain"
 case "$LINE" in
-  # cli.py prints a fixed "Freefall.app" here, whatever the bundle is named.
-  "brain python: "*" (Python "*", bundled in Freefall.app)") ;;
+  "brain python: "*" (Python "*", bundled in Skybot.app)") ;;
   *) fail "the brain's startup log does not name the bundled interpreter" ;;
 esac
 [ "$(resolve "$LOGGED")" = "$PY_R" ] || fail "the brain's startup log names another interpreter: $LOGGED"

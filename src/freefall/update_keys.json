@@ -1,4 +1,9 @@
 {
   "schema": 1,
-  "keys": []
+  "keys": [
+    {
+      "id": "skybot-2026-12",
+      "ed25519": "Q5E+vq/T/0oejQ4mHB8ctCN24eWJw87KczAaf3m94GE="
+    }
+  ]
 }

@@ -4,24 +4,25 @@ import FreefallCore
 import Testing
 @testable import FreefallApp
 
-/// A default install makes no update request: the daily check is off until
-/// turned on, and with it off the daily tick never starts a check.
+/// Skybot: the daily check is on by default (the update popup). Turned off,
+/// the daily tick never starts a check, so no request is made.
 @MainActor
-@Test func dailyUpdateCheckIsOffByDefaultAndTickDoesNothing() {
+@Test func dailyUpdateCheckIsOnByDefaultAndOffMeansNoRequest() {
     let suite = "ai.freefall.app.update-default-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
     let state = AppState(store: store)
-    #expect(!state.updateDaily)
+    #expect(state.updateDaily)
+    state.updateDaily = false
+    #expect(store.object(forKey: "updateDailyCheck") as? Bool == false)
+    #expect(!AppState(store: store).updateDaily)
     let u = UpdateController(state: state, appURL: URL(fileURLWithPath: "/nonexistent/Freefall.app"), current: "0.2.0")
     u.dailyTick()
     #expect(u.phase == .idle)
     #expect(store.object(forKey: "updateLastCheck") == nil)  // nothing was asked
 
     state.updateDaily = true
-    #expect(store.bool(forKey: "updateDailyCheck"))
-    #expect(AppState(store: store).updateDaily)
     // Checked within the last day: the tick still waits.
     store.set(Date(), forKey: "updateLastCheck")
     u.dailyTick()
