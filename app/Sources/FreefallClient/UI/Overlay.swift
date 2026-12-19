@@ -97,6 +97,7 @@ struct OverlayRootView: View {
                           burst: model.burstStart.map { pose.time - $0 })
                     .scaleEffect(pose.scale, anchor: UnitPoint(x: 10.5 / 28, y: 10.5 / 28))
                     .rotationEffect(.degrees(pose.tilt), anchor: UnitPoint(x: 10.5 / 28, y: 10.5 / 28))
+                    .scaleEffect(1.2, anchor: UnitPoint(x: 3 / 28, y: 3 / 28))  // Skybot: 20% larger, grown from the tip so the hotspot stays put
                     .position(x: tip.x - 3 + 14 + pose.shake, y: tip.y - 3 + 14)
                     .allowsHitTesting(false)
                 if let b = model.bubble {

@@ -471,11 +471,11 @@ enum StatusIcon {
             let k: CGFloat = 14 / 28
             let p = NSBezierPath()
             func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: 2 + x * k, y: 2 + y * k) }
-            p.move(to: pt(6.12, 13.26))
-            p.appendArc(from: pt(3, 3), to: pt(26, 10), radius: 3.0 * k)
-            p.appendArc(from: pt(26, 10), to: pt(13.5, 13.5), radius: 2.4 * k)
-            p.curve(to: pt(12.22, 18.09), controlPoint1: pt(15.03, 13.07), controlPoint2: pt(13.07, 15.03))
-            p.appendArc(from: pt(10, 26), to: pt(3, 3), radius: 2.4 * k)
+            p.move(to: pt(6.5, 14.5))
+            p.appendArc(from: pt(3, 3), to: pt(26, 10), radius: 1.0 * k)
+            p.appendArc(from: pt(26, 10), to: pt(15, 15), radius: 0.8 * k)
+            p.line(to: pt(15, 15))
+            p.appendArc(from: pt(10, 26), to: pt(3, 3), radius: 0.8 * k)
             p.close()
             p.lineWidth = 1.4
             NSColor.black.setStroke()

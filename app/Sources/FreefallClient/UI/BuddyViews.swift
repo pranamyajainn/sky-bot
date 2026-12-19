@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Skybot pointer: a rounded arrowhead with a curved-in back, in a 28 pt box. The tip sits near
+/// Skybot pointer: a sharp arrowhead with a notched back, in a 28 pt box. The tip sits near
 /// (3, 3), which is the hotspot.
 public struct DropShape: Shape {
     public init() {}
@@ -9,11 +9,11 @@ public struct DropShape: Shape {
         let k = rect.width / 28
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
         var path = Path()
-        path.move(to: p(6.12, 13.26))
-        path.addArc(tangent1End: p(3, 3), tangent2End: p(26, 10), radius: 3.0 * k)
-        path.addArc(tangent1End: p(26, 10), tangent2End: p(13.5, 13.5), radius: 2.4 * k)
-        path.addQuadCurve(to: p(12.22, 18.09), control: p(13.5, 13.5))  // the curved-in back
-        path.addArc(tangent1End: p(10, 26), tangent2End: p(3, 3), radius: 2.4 * k)
+        path.move(to: p(6.5, 14.5))
+        path.addArc(tangent1End: p(3, 3), tangent2End: p(26, 10), radius: 1.0 * k)
+        path.addArc(tangent1End: p(26, 10), tangent2End: p(15, 15), radius: 0.8 * k)
+        path.addLine(to: p(15, 15))  // sharp notch in the back
+        path.addArc(tangent1End: p(10, 26), tangent2End: p(3, 3), radius: 0.8 * k)
         path.closeSubpath()
         return path
     }
