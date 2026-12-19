@@ -258,6 +258,10 @@ final class AppState: ObservableObject {
 
     // Spoken replies (Settings > Voice). Applied to the next session.
     @Published var voiceOn: Bool { didSet { defaults.set(voiceOn, forKey: "voiceOn"); speechChanged() } }
+    /// "Hey Skybot" (Settings > Voice): off unless turned on. Listens on this Mac only.
+    @Published var wakeWordOn: Bool { didSet { defaults.set(wakeWordOn, forKey: "wakeWordOn"); updateWakeListener() } }
+    let wake = WakeListener()
+    private var wakeStarting = false
     @Published var voiceEngine: SpeechSettings.Engine { didSet { defaults.set(voiceEngine.rawValue, forKey: "voiceEngine"); speechChanged() } }
     @Published var voiceName: String { didSet { defaults.set(voiceName, forKey: "voiceName"); speechChanged() } }
     @Published var voiceRate: Double { didSet { defaults.set(voiceRate, forKey: "voiceRate"); speechChanged() } }
@@ -334,8 +338,8 @@ final class AppState: ObservableObject {
     @Published var label: BuddyState = .idle
     @Published var tasks: [TaskRecord] = []
     @Published var draft = ""
-    @Published var listening = false
-    @Published var live = false
+    @Published var listening = false { didSet { if listening != oldValue { updateWakeListener() } } }
+    @Published var live = false { didSet { if live != oldValue { updateWakeListener() } } }
     @Published var liveDetail: String?
     /// The model that transcribes on this Mac (LocalSpeechModel id); "" = in the cloud.
     @Published var speechModel: String {
@@ -514,6 +518,7 @@ final class AppState: ObservableObject {
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
         // Answers are written on screen; speaking them is opt-in (off until turned on).
         voiceOn = d.object(forKey: "voiceOn") as? Bool ?? false
+        wakeWordOn = d.bool(forKey: "wakeWordOn")
         voiceEngine = SpeechSettings.Engine(rawValue: d.string(forKey: "voiceEngine") ?? "") ?? .system  // cloud is opt-in
         voiceName = d.string(forKey: "voiceName") ?? ""
         voiceRate = d.object(forKey: "voiceRate") as? Double ?? 0.5
@@ -661,6 +666,7 @@ final class AppState: ObservableObject {
         } else if wanted || !pendingText.isEmpty || demo == .running {
             connect()
         }
+        updateWakeListener()
     }
 
     /// Shown under the disclosure when it comes back: the companies added
@@ -1373,6 +1379,55 @@ final class AppState: ObservableObject {
         listening = false
         session?.endAudio()
         overlay.model.set(state: .thinking)
+    }
+
+    // MARK: - Hey Skybot
+
+    /// Listens while the setting is on, after the disclosure, and while push
+    /// to talk and Live leave the microphone free.
+    func updateWakeListener() {
+        let want = wakeWordOn && disclosureAccepted && !listening && !live
+        if !want {
+            wake.stop()
+            return
+        }
+        guard !wake.running, !wakeStarting else { return }
+        wakeStarting = true
+        wake.deviceID = chosenMicrophone
+        wake.onHeard = { [weak self] in
+            guard let self else { return }
+            self.session?.stopSpeaking()  // its name silences it, like the talk keys
+            if self.pillShowsMicState { self.overlay.model.set(state: .listening) }
+        }
+        wake.onGaveUp = { [weak self] in
+            guard let self, self.overlay.model.state == .listening else { return }
+            self.overlay.model.set(state: .idle)
+        }
+        wake.onCommand = { [weak self] text in
+            guard let self else { return }
+            if WakePhrase.isStop(text) {
+                self.stop()
+                if self.overlay.model.state == .listening { self.overlay.model.set(state: .idle) }
+                return
+            }
+            if self.overlay.model.state == .listening { self.overlay.model.set(state: .thinking) }
+            let typed = self.draft  // ask() clears the box; keep what the user was typing
+            self.ask(text)
+            self.draft = typed
+        }
+        wake.onProblem = { [weak self] why in
+            guard let self else { return }
+            self.wakeWordOn = false
+            self.notify(CompanionNotice(short: "Hey Skybot is off", full: why), state: .error)
+        }
+        let locale = SpeechFallback.locale(voiceLanguage: voiceLanguage)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.wake.start(locale: locale)
+            self.wakeStarting = false
+            // Turned off, or the mic got busy, while it was starting.
+            if !(self.wakeWordOn && self.disclosureAccepted && !self.listening && !self.live) { self.wake.stop() }
+        }
     }
 
     // MARK: - Companion: microphone, answer, memory

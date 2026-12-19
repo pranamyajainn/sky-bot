@@ -367,6 +367,15 @@ struct SettingsView: View {
                 Text("The microphone opens while you hold the talk keys, and stays open while Live is on. A chosen microphone that is unplugged falls back to the system default.")
                     .font(T.callout).foregroundStyle(P.ink2)
             }
+            Section(header: FormHeader("Hey Skybot")) {
+                Toggle(isOn: $state.wakeWordOn) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Listen for \u{201C}Hey Skybot\u{201D}")
+                        Text("Off by default. While on, the microphone stays open and Apple's speech recognition listens on this Mac only. No sound leaves the Mac. Say the name and your request in one go, for example \u{201C}Hey Skybot, open my calendar\u{201D}: only the words after the name go to your model, as a typed request. \u{201C}Hey Skybot, stop\u{201D} stops the task. macOS shows its microphone dot while it listens.")
+                            .font(T.callout).foregroundStyle(P.ink2)
+                    }
+                }
+            }
             Section(header: FormHeader("Speech to text")) {
                 Toggle(isOn: Binding(get: { state.voiceLocal }, set: { on in state.setVoiceLocal(on) })) {
                     VStack(alignment: .leading, spacing: 2) {
