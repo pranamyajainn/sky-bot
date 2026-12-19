@@ -544,6 +544,6 @@ if let i = argv.firstIndex(of: "--render-onboarding"), i + 1 < argv.count {
 } else {
     let delegate = AppDelegate()
     app.delegate = delegate
-    app.setActivationPolicy(.accessory)
+    app.setActivationPolicy(.regular)  // Skybot: a Dock icon, so it can be seen and opened even when the menu bar hides its icon
     withExtendedLifetime(delegate) { app.run() }
 }
