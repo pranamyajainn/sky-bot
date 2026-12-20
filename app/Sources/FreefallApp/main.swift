@@ -44,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         updateItem.target = updates
         updateItem.action = #selector(UpdateController.menuAction)
         appMenu.addItem(updateItem)
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettingsWindow), keyEquivalent: ",")
+        settings.target = self
+        appMenu.addItem(settings)
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Skybot", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
@@ -401,6 +404,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func show(_ name: String) {
         popover.performClose(nil)
+        commandPanel?.close()  // Skybot: the floating box would cover Settings and History
         if let w = windows[name] {
             w.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
