@@ -174,7 +174,7 @@ private func watchState(_ mic: FakeMic) -> AppState {
     var now: TimeInterval = 50
     state.audioClock = { now }
 
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
     #expect(state.live && mic.starts == 1)
 
     now += 2.1
@@ -209,7 +209,7 @@ private func watchState(_ mic: FakeMic) -> AppState {
     state.brainURL = "ws://127.0.0.1:8765/v1/session"
     state.ensureBrain = { _, done in done(.failed("The brain could not start.")) }
 
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
     #expect(state.live && mic.starts == 1)
 
     state.mode = .guide  // closes the session and reconnects; the brain fails
@@ -233,7 +233,7 @@ private func runOverlayErrorReset(_ state: AppState) {
     let state = watchState(mic)
     var now: TimeInterval = 100
     state.audioClock = { now }
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
 
     now += 2.1
     state.checkMicrophoneAudio()
@@ -287,7 +287,7 @@ private func runOverlayErrorReset(_ state: AppState) {
     let state = watchState(mic)
     var now: TimeInterval = 50
     state.audioClock = { now }
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
 
     now += 2.1
     state.checkMicrophoneAudio()
@@ -307,7 +307,7 @@ private func runOverlayErrorReset(_ state: AppState) {
     let state = watchState(mic)
     var now: TimeInterval = 0
     state.audioClock = { now }
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
     var answers: [(String, Bool)] = []
     state.overlay.model.onConfirm = { answers.append(($0, $1)) }
 
@@ -333,7 +333,7 @@ private func runOverlayErrorReset(_ state: AppState) {
     let state = watchState(mic)
     var now: TimeInterval = 0
     state.audioClock = { now }
-    state.setLive(true)
+    state.keyIsSaved = { _ in true }; state.setLive(true)
 
     now += 2.1
     state.checkMicrophoneAudio()

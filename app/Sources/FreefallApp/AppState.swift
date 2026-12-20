@@ -145,9 +145,9 @@ final class AppState: ObservableObject {
                 session = nil
                 status = .off
                 cancelFirstLook("Stopped: the mode changed.")
-                // Live sends no request that would reconnect: without a new
-                // session its open mic would stream to nothing.
-                if live { connect() }
+                // Skybot: reconnect now, so the box never sits at "Not connected"
+                // (and Live's open mic always has a session to stream to).
+                connect()
             }
         }
     }
@@ -1312,6 +1312,17 @@ final class AppState: ObservableObject {
         if voiceKeptLocal || voiceStaysLocal {
             wantsLive = false
             notify(.liveRefused(model: LocalSpeechModel.named(speechModel), whisperServer: voiceLocal), state: .error)
+            return
+        }
+        // Skybot: Live needs its own company's key; without it the brain fails
+        // with nothing on screen, so say so before asking for anything.
+        let liveSpec = LiveProviders.forApp(liveProvider).lowercased()
+        let (liveKey, liveCompany) = liveSpec.hasPrefix("gemini") ? ("GEMINI_API_KEY", "Google Gemini") : ("OPENAI_API_KEY", "OpenAI")
+        if !keyIsSaved(liveKey) {
+            wantsLive = false
+            notify(CompanionNotice(short: "Live needs a \(liveCompany) key",
+                                   full: "Live talks to \(liveCompany)'s live voice model, so it needs a \(liveCompany) key in Settings > Models. With your Anthropic key, turn on Hey Skybot in Settings > Voice and say \"Hey Skybot\" with your request."),
+                   state: .error)
             return
         }
         // The Live model's company must be in what the user accepted; if it

@@ -59,3 +59,12 @@ import Testing
         #expect(OnboardingView(state: state, flow: .walked(to: .voice)).speechNote.contains("Live mode stays off"))
     }
 }
+
+@MainActor
+@Test func liveWithoutItsKeySaysWhichKeyAndStaysOff() {
+    let state = onboardingState()
+    state.keyIsSaved = { _ in false }
+    state.setLive(true)
+    #expect(!state.live)
+    #expect(state.overlay.model.labelText == "Live needs a Google Gemini key")
+}
