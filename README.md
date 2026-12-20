@@ -1,5 +1,7 @@
 # Skybot
 
+> **Paused (20 December 2026).** Work on Skybot has stopped and this repository is read-only. The last working release is [Skybot 0.3.2](https://github.com/pranamyajainn/sky-bot/releases/tag/v0.3.2). The tag v0.3.3 exists, but its release was never published. To continue later, unarchive the repository in Settings.
+
 Skybot is a Mac app that uses your computer for you. You ask in words, typed or spoken, and Skybot looks at the screen, clicks, types and checks its own work until the task is done. It asks you first before it sends, deletes, pays or types a password.
 
 Skybot is built by Sahajta AI on [Freefall](https://github.com/walidboulanouar/freefall) v0.3.0, an open-source project under the MIT license. The original Freefall documentation is in [FREEFALL.md](FREEFALL.md). Everything it says about how the agent works also applies to Skybot.
