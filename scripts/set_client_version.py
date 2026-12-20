@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Set the Windows/Linux clients' version (Cargo.toml, Cargo.lock, MSI scripts) to argv[1]."""
+
+
 import re
 import sys
 from pathlib import Path
