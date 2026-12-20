@@ -45,7 +45,7 @@ public struct WakeTracker: Equatable, Sendable {
     }
 
     /// Quiet after the last new word that ends the request.
-    public var settle: TimeInterval = 1.4
+    public var settle: TimeInterval = 1.0  // Skybot: snappier; still covers a normal pause between words
     /// After the name alone, how long to wait for the request.
     public var wait: TimeInterval = 8
     public private(set) var heard = false
