@@ -7,6 +7,9 @@ import Testing
     @Test func providerSpecUsesModelOrDefault() {
         #expect(BrainLaunch.spec(provider: "OpenRouter", model: "google/gemini-3.1-flash-lite") == "openrouter:google/gemini-3.1-flash-lite")
         #expect(BrainLaunch.spec(provider: "Anthropic", model: "  ") == "anthropic:claude-haiku-5-5")
+        #expect(BrainLaunch.spec(provider: "Anthropic", model: "Sonnet 5.5") == "anthropic:claude-sonnet-5-5")
+        #expect(BrainLaunch.spec(provider: "Anthropic", model: "Claude Opus 5.5") == "anthropic:claude-opus-5-5")
+        #expect(BrainLaunch.spec(provider: "Anthropic", model: "claude-fable-5-2") == "anthropic:claude-fable-5-2")
         #expect(BrainLaunch.spec(provider: "Local", model: "llava") == "ollama:llava")
         #expect(BrainLaunch.spec(provider: "Demo", model: "") == "fake:demo")
         #expect(BrainLaunch.spec(provider: "openai", model: "gpt-6-luna") == "openai:gpt-6-luna")

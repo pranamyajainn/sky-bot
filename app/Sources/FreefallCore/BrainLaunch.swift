@@ -290,8 +290,18 @@ public enum BrainLaunch {
     /// "OpenRouter" + "google/gemini-3.1-flash-lite" -> "openrouter:google/gemini-3.1-flash-lite".
     public static func spec(provider name: String, model: String) -> String {
         let p = provider(named: name)
-        let m = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        var m = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        if p.vendor == "anthropic" { m = anthropicID(m) }
         return "\(p.vendor):\(m.isEmpty ? p.defaultModel : m)"
+    }
+
+    /// Skybot: "Sonnet 5.5" or "Claude Haiku 5.5" typed in Settings becomes the API id
+    /// (claude-sonnet-5-5); Anthropic answers 404 to a display name.
+    static func anthropicID(_ name: String) -> String {
+        guard name.contains(" ") || name.contains(".") || (!name.isEmpty && !name.lowercased().hasPrefix("claude")) else { return name }
+        let words = name.lowercased().replacingOccurrences(of: ".", with: " ").split(separator: " ")
+        let id = words.joined(separator: "-")
+        return id.hasPrefix("claude") ? id : "claude-" + id
     }
 
     /// An absolute WebSocket endpoint from the app's Brain settings.
