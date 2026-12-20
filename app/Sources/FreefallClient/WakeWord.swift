@@ -220,8 +220,9 @@ public final class WakeListener {
                     let quick = error != nil && result == nil && Self.now() - self.startedAt < 3
                     self.quickFailures = quick ? self.quickFailures + 1 : 0
                     if self.quickFailures >= 5 {
+                        let code = (error as NSError?).map { " (\($0.domain) \($0.code))" } ?? ""
                         return self.problem("Speech recognition on this Mac keeps failing, so Hey Skybot is off. "
-                            + "Check that Dictation's on-device language is downloaded (System Settings > Keyboard > Dictation), then turn it on again.")
+                            + "Turn on Dictation in System Settings > Keyboard and let its language download, then turn Hey Skybot on again." + code)
                     }
                     let wait = 0.3 * Double(1 << min(self.quickFailures, 4))  // 0.3 s, then slower while it keeps failing
                     DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in self?.beginRun() }
