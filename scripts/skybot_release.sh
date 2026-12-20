@@ -28,7 +28,7 @@ echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "version must be
 [ "$(git branch --show-current)" = main ] || { echo "release from main" >&2; exit 1; }
 git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null && { echo "v$VERSION already exists" >&2; exit 1; }
 
-FILES="app/Resources/Freefall-Info.plist app/Sources/FreefallCore/Protocol.swift src/freefall/__init__.py pyproject.toml"
+FILES="app/Resources/Freefall-Info.plist app/Sources/FreefallCore/Protocol.swift src/freefall/__init__.py pyproject.toml clients/Cargo.toml clients/Cargo.lock clients/windows/packaging/build-msi.ps1 clients/windows/packaging/check-msi.ps1"
 # Any failure before the commit puts the version files back, so a fixed run can start again.
 COMMITTED=0
 trap '[ "$COMMITTED" = 1 ] || git checkout -- $FILES' EXIT
@@ -40,6 +40,7 @@ plutil -replace CFBundleVersion -string "$BUILD" app/Resources/Freefall-Info.pli
 sed -i '' "s/public static let version = \".*\"/public static let version = \"$VERSION\"/" app/Sources/FreefallCore/Protocol.swift
 sed -i '' "s/^__version__ = \".*\"/__version__ = \"$VERSION\"/" src/freefall/__init__.py
 sed -i '' "s/^version = \".*\"/version = \"$VERSION\"/" pyproject.toml
+scripts/set_client_version.py "$VERSION"  # Windows/Linux clients carry the same version (tests/test_version.py)
 grep -q "public static let version = \"$VERSION\"" app/Sources/FreefallCore/Protocol.swift || { echo "could not set the version in Protocol.swift" >&2; exit 1; }
 
 scripts/build_dmg.sh --check
